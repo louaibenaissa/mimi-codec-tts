@@ -6,7 +6,7 @@ import torch
 import torch as nn
 import torch.nn.functional as F
 
-from attention import MultiHeadAttention, GroupedQueryAttention, MultiheadLatentAttention
+from .attention import MultiHeadAttention, GroupedQueryAttention, MultiheadLatentAttention
 
 
 @dataclass 
@@ -33,8 +33,9 @@ class ModelConfig:
             assert (self.n_heads % self.n_kv_heads == 0),"n_heads must be divisible by n_kv_heads!"
         assert self.d_rope %2 == 0,"d_rope needs to be even!"
         if self.d_ff is None : 
-            self.d_ff = 64* math.ceil((8/3 * self.d_model)/64)  
-        
+            self.d_ff = 64* math.ceil((8/3 * self.d_model)/64)
+
+
 def build_attention(cfg: ModelConfig) -> nn.Module : 
     match cfg.attn_type : 
         case "mha":

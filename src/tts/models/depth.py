@@ -4,8 +4,8 @@ import torch
 import torch.nn as nn 
 import torch.nn.functional as F
 
-from layers import TransformerBlock
-from config import ModelConfig, build_attention
+from .layers import TransformerBlock
+from .config import ModelConfig, build_attention
 
     
 class DepthTransformer(nn.Module):
@@ -23,8 +23,8 @@ class DepthTransformer(nn.Module):
 
     def forward(self, h:torch.Tensor, codes):
         B, T, _ = h.shape
-        h= h.reshape(B*T,-1)
-        codes= codes.reshape(B*T,-1) # B*T, n_codebooks
+        h = h.reshape(B*T,-1)
+        codes = codes.reshape(B*T,-1) # B*T, n_codebooks
         h_projected = self.in_proj(h) # B*T, d_model
         h_projected = h_projected.unsqueeze(1)
         codes_embedded= []

@@ -1,0 +1,39 @@
+import torch
+import torch.nn as nn 
+import torch.nn.functional as F 
+
+from .config import ModelConfig, TTSConfig, build_attention
+from .depth import DepthTransformer
+from .layers import TransformerBlock
+
+
+class TTSModel(nn.Module):
+    def __init__(self, t_cfg: ModelConfig, d_cfg: ModelConfig, n_codebooks: int = 8): 
+        super().__init__()
+        
+        self.t_cfg = t_cfg
+        self.d_cfg = d_cfg
+        self.n_codebooks = n_codebooks
+        self.text_embeddings = nn.Embedding(t_cfg.vocab_size, t_cfg.d_model)
+        self.code_embeddings = nn.ModuleList([nn.Embedding(d_cfg.vocab_size, t_cfg.d_model) for _ in range(n_codebooks)])
+        self.temporal_blocks = nn.ModuleList([TransformerBlock(t_cfg.d_model, t_cfg.d_ff, build_attention(t_cfg)) for _ in range(t_cfg.n_layers)])
+        self.depth_transformer = DepthTransformer(d_cfg, t_cfg.d_model, n_codebooks)
+        self.final_norm = nn.RMSNorm(t_cfg.d_model)
+    
+    def forward(self, text, codes, n_ref):
+        B, T_audio , _ = codes.shape
+        _, L = text.shape
+        text_embedding = self.text_embeddings(text)
+        code_embeddings = sum([embed(codes[:,:,i]) for i, embed in enumerate(self.code_embeddings)])
+
+        embeddings = torch.cat([text_embedding, code_embeddings], dim=1)
+        for block in self.temporal_blocks :
+            embeddings = block(embeddings)
+        h = self.final_norm(embeddings)
+        audio_frame_h = h[:,L+n_ref - 1 : L + T_audio - 1,:]
+        target_codes = codes[:, n_ref:, :]
+        logits = self.depth_transformer(audio_frame_h, target_codes)
+        loss = F.cross_entropy(logits.flatten(0,2), target_codes.flatten(0,2))
+        return logits, loss
+
+

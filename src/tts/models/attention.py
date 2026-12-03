@@ -4,7 +4,7 @@ import torch
 import torch.nn as nn 
 import torch.nn.functional as F
 
-from positional import RotaryEmbedding
+from .positional import RotaryEmbedding
 
 class MultiHeadAttention(nn.Module) : 
     def __init__(self, d_model: int, n_heads: int, max_seq_len: int, rope_base: float= 10000.0, dropout: float= 0.0,bias : bool = False):
