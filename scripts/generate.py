@@ -104,6 +104,8 @@ def main() -> None:
     p.add_argument("--temperature", type=float, default=0.8)
     p.add_argument("--top-k", type=int, default=50)
     p.add_argument("--max-seconds", type=float, default=15.0)
+    p.add_argument("--pad-prefix", type=int, default=0,
+                   help="put N PAD tokens before the text, like the left padding seen in training batches")
     p.add_argument("--seed", type=int, default=0)
     args = p.parse_args()
 
@@ -112,8 +114,8 @@ def main() -> None:
 
     tokenizer = CharTokenizer.load(args.vocab)
     model = load_model(args.checkpoint, device)
-    text_ids = tokenizer.encode(args.text, add_sep=True)
-    print(f"Text as the model sees it: {tokenizer.decode(text_ids)!r}")
+    text_ids = [tokenizer.pad_id] * args.pad_prefix + tokenizer.encode(args.text, add_sep=True)
+    print(f"Text as the model sees it: {tokenizer.decode(text_ids)!r} (+{args.pad_prefix} PAD)")
 
     max_frames = min(int(args.max_seconds * 12.5), model.t_cfg.max_seq_len - len(text_ids))
     codes, stopped = generate_codes(model, text_ids, max_frames, args.temperature, args.top_k)

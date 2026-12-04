@@ -8,9 +8,8 @@ from .layers import TransformerBlock
 
 
 class TTSModel(nn.Module):
-    def __init__(self, t_cfg: ModelConfig, d_cfg: ModelConfig, n_codebooks: int = 8): 
+    def __init__(self, t_cfg: ModelConfig, d_cfg: ModelConfig, n_codebooks: int = 8, semantic_weight: float = 5.0):
         super().__init__()
-        
         self.t_cfg = t_cfg
         self.d_cfg = d_cfg
         self.n_codebooks = n_codebooks
