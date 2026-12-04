@@ -3,7 +3,7 @@ from typing import Literal
 from dataclasses import dataclass
 
 import torch
-import torch as nn
+import torch.nn as nn
 import torch.nn.functional as F
 
 from .attention import MultiHeadAttention, GroupedQueryAttention, MultiheadLatentAttention
