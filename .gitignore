@@ -1,6 +1,9 @@
-data/
-checkpoints/
-samples/
+# anchored with a leading / so they only match at the repo root (a bare data/ also hid src/tts/data/)
+/data/
+/checkpoints*/
+/samples/
 *.pt
+*.pt.tmp
 *.log
 __pycache__/
+.pytest_cache/
